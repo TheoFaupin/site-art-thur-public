@@ -1,5 +1,8 @@
-import React, { useState, useRef } from 'react';
-import emailjs from '@emailjs/browser';
+import React, { useState } from 'react';
+import emailjs from 'emailjs-com';
+
+// Initialize EmailJS once, outside the component
+emailjs.init(import.meta.env.VITE_EMAILJS_PUBLIC_KEY);
 
 const ContactForm = () => {
     const [formData, setFormData] = useState({
@@ -9,7 +12,6 @@ const ContactForm = () => {
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState(null);
-    const form = useRef();
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -19,29 +21,35 @@ const ContactForm = () => {
         }));
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
         setSubmitStatus(null);
 
-        emailjs.sendForm(
-            import.meta.env.VITE_EMAILJS_SERVICE_ID,
-            import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-            form.current,
-            import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-        )
-            .then((result) => {
-                console.log('Email sent successfully:', result.text);
-                setFormData({ name: '', email: '', message: '' });
-                setSubmitStatus('success');
-            })
-            .catch((error) => {
-                console.error('Failed to send email:', error.text);
-                setSubmitStatus('error');
-            })
-            .finally(() => {
-                setIsSubmitting(false);
-            });
+        try {
+            const templateParams = {
+                user_name: formData.name,
+                user_email: formData.email,
+                message: formData.message,
+                to_name: 'Arthur' // Add recipient name if needed
+            };
+            
+            console.log('Sending email with params:', templateParams);
+
+            const result = await emailjs.send(
+                import.meta.env.VITE_EMAILJS_SERVICE_ID,
+                import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+                templateParams
+            );
+            console.log('Email sent successfully:', result);
+            setFormData({ name: '', email: '', message: '' });
+            setSubmitStatus('success');
+        } catch (error) {
+            console.error('Failed to send email. Full error:', error);
+            setSubmitStatus('error');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -62,7 +70,7 @@ const ContactForm = () => {
                 </div>
             )}
 
-            <form ref={form} onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                     <input
                         type="text"

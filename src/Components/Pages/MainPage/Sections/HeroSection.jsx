@@ -35,8 +35,8 @@ const HeroSection = () => {
         transition={{ delay: 0.7, duration: 1 }}
       >
         {/* Title */}
-        <div className="absolute left-[5%] md:left-[43px] top-[20%] md:top-[199px] text-black text-4xl sm:text-5xl md:text-7xl lg:text-[95px] font-hepta">
-          ART'THUR MAION
+        <div className="absolute left-[5%] md:left-[10%] top-[20%] md:top-[199px] text-black text-4xl sm:text-5xl md:text-7xl lg:text-[95px] font-hepta">
+          ART'THUR
         </div>
       </motion.div>
       <motion.div
